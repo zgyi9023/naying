@@ -1,0 +1,102 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+android {
+    namespace 'com.yg.seedhub'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.yg.naying"
+        minSdk 24
+        targetSdk 34
+        versionCode 18
+        versionName "1.9.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            // v4.0 修正：此前误引用 app 模块下 4 行的残版规则，根目录 20 行完整规则（保留 okhttp/jsoup/model）未生效。
+            // 统一改用根目录版本，避免 R8 混淆裁掉反射类导致运行时崩溃。
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../proguard-rules.pro'
+        }
+    }
+
+    // 签名信息不进仓库：keystore 放项目根目录（已 gitignore），密码走环境变量
+    // NAYING_STORE_PASSWORD / NAYING_KEY_PASSWORD；未配置时 release 包不签名（可自行签名）。
+    signingConfigs {
+        release {
+            def ks = file('../seedhub-release.jks')
+            if (ks.exists()) {
+                storeFile ks
+                storePassword System.getenv('NAYING_STORE_PASSWORD') ?: ''
+                keyAlias System.getenv('NAYING_KEY_ALIAS') ?: 'seedhub'
+                keyPassword System.getenv('NAYING_KEY_PASSWORD') ?: ''
+            }
+        }
+    }
+    buildTypes.getByName('release') {
+        if (file('../seedhub-release.jks').exists()) {
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+    buildFeatures {
+        compose true
+        buildConfig true
+    }
+    packaging {
+        resources {
+            excludes += '/META-INF/{AL2.0,LGPL2.1}'
+            // v6.1.1：lz4-java 的 JAR 自带各平台 JNI 资源，Android 只留 android 目录。
+            // 把 darwin/win32/linux 等非 Android native 挤出 release APK。
+            excludes += '/darwin/**'
+            excludes += '/win32/**'
+            excludes += '/linux/**'
+        }
+    }
+}
+
+dependencies {
+    def composeBom = platform('androidx.compose:compose-bom:2024.09.02')
+    implementation composeBom
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.activity:activity-compose:1.9.2'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.6'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6'
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-extended'
+    implementation 'androidx.navigation:navigation-compose:2.8.1'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'org.jsoup:jsoup:1.18.1'
+    implementation 'io.coil-kt:coil-compose:2.7.0'
+    implementation 'com.google.zxing:core:3.5.3'
+
+    // RAR 解压（纯 Java）。ASSRT 下载返回 **RAR5** 压缩包，用 junrar 解出里面的 .srt/.ass；ZIP 走 JDK 自带 java.util.zip。
+    // 注意：junrar 7.5.x 全系对 RAR5 抛 UnsupportedRarV5Exception（实测 7.5.5/7.5.10 均失败），
+    //       RAR5 解析自 8.0.0 起才支持 → 必须用 8.0.0+（实测 8.0.0 可正确解出 RAR5 与 RAR4）。
+    implementation("com.github.junrar:junrar:8.0.0")
+
+    // v6.1：115 网页 Cookie 上传 —— initupload 响应用自定义分帧 lz4 block 解压（纯 Java block 解压）。
+    implementation("net.jpountz.lz4:lz4:1.3.0")
+
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.jsoup:jsoup:1.18.1'
+    testImplementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    // v6.0：JVM 单测需要真实 org.json 实现（Android 的 org.json 在本地单测里是 not-mocked 桩，JSONObject/JSONArray 会抛异常）。
+    testImplementation 'org.json:json:20240303'
+}

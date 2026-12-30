@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SeedHub 图标 v4.0：深底 + 品牌蓝「胶片/播放」组合，中心留白更聚焦，替换旧版粗糙矢量 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- 背景 -->
+    <path android:fillColor="#0E1116" android:pathData="M0,0h108v108h-108z"/>
+    <!-- 外圈高亮环（品牌蓝，半透明感由实色近似） -->
+    <path android:fillColor="#12324D" android:pathData="M54,14a40,40 0 1 0 0,80a40,40 0 1 0 0,-80z"/>
+    <!-- 胶片主体 -->
+    <path android:fillColor="#1E88E5" android:pathData="M32,34h44a5,5 0 0 1 5,5v30a5,5 0 0 1 -5,5h-44a5,5 0 0 1 -5,-5v-30a5,5 0 0 1 5,-5z"/>
+    <!-- 齿孔 -->
+    <path android:fillColor="#0E1116" android:pathData="M33,41h6v5h-6zM33,51.5h6v5h-6zM33,62h6v5h-6zM69,41h6v5h-6zM69,51.5h6v5h-6zM69,62h6v5h-6z"/>
+    <!-- 播放三角 -->
+    <path android:fillColor="#FFFFFF" android:pathData="M48,45l16,9l-16,9z"/>
+    <!-- 底部强调条 -->
+    <path android:fillColor="#4FC3F7" android:pathData="M40,80h28a3,3 0 0 1 0,6h-28a3,3 0 0 1 0,-6z"/>
+</vector>
